@@ -1,0 +1,139 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Iniciar Sesión - Bogotá Sucesos</title>
+  
+  <!-- Estilos CSS para el formulario de login -->
+  <style>
+    /* Estilos generales del body */
+    body {
+      background: #0f172a;  /* Fondo azul oscuro */
+      color: #d9d9d9;
+      font-family: 'Segoe UI', sans-serif;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      height: 100vh;
+      margin: 0;
+    }
+    
+    /* Contenedor principal del formulario */
+    .login-container {
+      background: #ffffff;
+      padding: 30px 20px;
+      border-radius: 10px;
+      width: 320px;
+      box-shadow: 0 0 10px rgba(0,0,0,0.4);
+      text-align: center;
+      color: #0f172a;
+    }
+    
+    /* Título del formulario */
+    .login-container h2 {
+      margin-bottom: 20px;
+    }
+    
+    /* Estilos para los campos de entrada */
+    .login-container input {
+      width: 90%;
+      padding: 10px;
+      margin: 10px 0;
+      border: 1px solid #0f172a;
+      border-radius: 5px;
+      font-size: 16px;
+    }
+    
+    /* Estilos para el botón de envío */
+    .login-container button {
+      background: #0f172a;
+      color: #ffffff;
+      border: none;
+      padding: 10px 20px;
+      margin-top: 15px;
+      font-size: 16px;
+      border-radius: 5px;
+      cursor: pointer;
+      font-weight: bold;
+    }
+    
+    /* Estilos para mensajes de error */
+    .error {
+      color: red;
+      font-size: 14px;
+      margin-top: 10px;
+    }
+  </style>
+</head>
+<body>
+
+<!-- Contenedor principal del formulario de login -->
+<div class="login-container">
+  <h2>Iniciar Sesión</h2>
+  
+  <!-- Formulario de autenticación -->
+  <form method="POST">
+    <!-- Campo de correo electrónico -->
+    <input type="email" name="correo" placeholder="Correo" required>
+    
+    <!-- Campo de contraseña -->
+    <input type="password" name="clave" placeholder="Contraseña" required>
+    
+    <!-- Botón de envío -->
+    <button type="submit">Ingresar</button>
+  </form>
+  
+  <!-- Enlace para registro de nuevos usuarios -->
+  <a href="{{ url_for('registro') }}" style="display:block; margin-top:18px; color:#667eea; text-align:center; font-weight:bold; text-decoration:none;">
+    ¿No tienes cuenta? Regístrate aquí
+  </a>
+  
+  <!-- Sección para mostrar mensajes flash (éxito/error) -->
+  {% with messages = get_flashed_messages() %}
+    {% if messages %}
+      <ul>
+      {% for message in messages %}
+        <!-- Mensajes de éxito en verde -->
+        {% if message == 'Usuario registrado correctamente' or message == 'Tu cuenta ha sido eliminada permanentemente.' %}
+          <li style="color:green;">{{ message }}</li>
+        <!-- Mensajes de error en rojo -->
+        {% else %}
+          <li style="color:red;">{{ message }}</li>
+        {% endif %}
+      {% endfor %}
+      </ul>
+    {% endif %}
+  {% endwith %}
+</div>
+
+<!-- Script JavaScript para validación del lado del cliente -->
+<script>
+  // Event listener para el formulario de login
+  document.getElementById('loginForm').addEventListener('submit', function(e) {
+    e.preventDefault(); // Previene el envío por defecto del formulario
+
+    // Obtener valores de los campos
+    const usuario = document.getElementById('usuario').value.trim();
+    const clave = document.getElementById('clave').value.trim();
+    const mensajeError = document.getElementById('mensajeError');
+
+    // Validar que los campos no estén vacíos
+    if (usuario === '' || clave === '') {
+      mensajeError.textContent = 'Por favor completa todos los campos.';
+      return;
+    }
+
+    // Aquí puedes validar contra tu backend o base de datos
+    // Por ahora solo simula un ingreso exitoso si usuario = admin y clave = 1234
+    if (usuario === 'admin' && clave === '1234') {
+      alert('Inicio de sesión exitoso');
+      window.location.href = 'index.html'; // o redirige a otra página
+    } else {
+      mensajeError.textContent = 'Usuario o contraseña incorrectos.';
+    }
+  });
+</script>
+
+</body>
+</html>

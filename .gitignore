@@ -1,0 +1,19 @@
+# Python - Archivos temporales y compilados
+__pycache__/
+*.py[cod]
+*$py.class
+.env
+.venv
+venv/
+env/
+
+# SQL - Archivos de log
+*.log
+.mysql_history
+
+# Documentación - Archivos temporales de Word
+~$*.docx
+
+# Carpetas de IDEs
+.vscode/
+.idea/

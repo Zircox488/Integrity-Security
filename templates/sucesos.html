@@ -1,0 +1,264 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Sucesos Reportados</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+        
+        .container {
+            max-width: 800px;
+            margin: 0 auto;
+        }
+        
+        .header {
+            background: white;
+            padding: 20px;
+            border-radius: 10px;
+            margin-bottom: 20px;
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        
+        .user-info {
+            text-align: right;
+            color: #666;
+        }
+        
+        .user-info strong {
+            color: #333;
+        }
+        
+        .card {
+            background: white;
+            border-radius: 18px;
+            padding: 36px;
+            box-shadow: 0 8px 32px rgba(102,126,234,0.13);
+        }
+        
+        .card h2 {
+            color: #333;
+            margin-bottom: 20px;
+            text-align: center;
+            font-size: 2em;
+        }
+        
+        .suceso {
+            background: #f7f9ff;
+            border-left: 6px solid #667eea;
+            padding: 24px 28px 18px 28px;
+            margin-bottom: 28px;
+            border-radius: 12px;
+            transition: box-shadow 0.2s, transform 0.2s;
+            box-shadow: 0 2px 8px rgba(102,126,234,0.07);
+        }
+        
+        .suceso:hover {
+            transform: translateY(-3px) scale(1.01);
+            box-shadow: 0 8px 24px rgba(102,126,234,0.13);
+        }
+        
+        .suceso h3 {
+            color: #222;
+            margin-bottom: 10px;
+            font-size: 1.25em;
+            font-weight: bold;
+        }
+        
+        .suceso p {
+            margin-bottom: 7px;
+            color: #444;
+        }
+        
+        .suceso strong {
+            color: #333;
+        }
+        
+        .categoria {
+            background: #667eea;
+            color: white;
+            padding: 6px 16px;
+            border-radius: 18px;
+            font-size: 1em;
+            display: inline-block;
+            margin-top: 12px;
+            font-weight: 500;
+            letter-spacing: 0.5px;
+            box-shadow: 0 1px 4px rgba(102,126,234,0.10);
+        }
+        
+        .fecha {
+            color: #888;
+            font-size: 1em;
+            font-style: italic;
+        }
+        
+        .estado-validado {
+            color: #28a745;
+            font-weight: bold;
+        }
+        
+        .estado-pendiente {
+            color: #ff9800;
+            font-weight: bold;
+        }
+        
+        .estado-rechazado {
+            color: #e3342f;
+            font-weight: bold;
+        }
+        
+        .no-sucesos {
+            text-align: center;
+            color: #666;
+            font-style: italic;
+            padding: 40px;
+        }
+        
+        .nav-buttons {
+            text-align: center;
+            margin-top: 30px;
+        }
+        
+        .btn {
+            display: inline-block;
+            padding: 12px 28px;
+            margin: 10px 10px 0 0;
+            background: #667eea;
+            color: white;
+            text-decoration: none;
+            border-radius: 7px;
+            font-size: 1em;
+            font-weight: 500;
+            transition: background 0.2s, box-shadow 0.2s;
+            box-shadow: 0 2px 8px rgba(102,126,234,0.07);
+        }
+        
+        .btn:hover {
+            background: #4b5fc9;
+            box-shadow: 0 4px 16px rgba(102,126,234,0.13);
+        }
+        
+        .btn-secondary {
+            background: #6c757d;
+        }
+        
+        .btn-secondary:hover {
+            background: #5a6268;
+        }
+        
+        .flash-messages {
+            margin-bottom: 20px;
+        }
+        
+        .flash-message {
+            padding: 15px;
+            border-radius: 5px;
+            margin-bottom: 10px;
+            text-align: center;
+        }
+        
+        .flash-error {
+            background: #f8d7da;
+            color: #721c24;
+            border: 1px solid #f5c6cb;
+        }
+        
+        .flash-success {
+            background: #d4edda;
+            color: #155724;
+            border: 1px solid #c3e6cb;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <!-- Header con información del usuario -->
+        <div class="header">
+            <h1>📋 Sistema de Sucesos</h1>
+            <div class="user-info">
+                <strong>Usuario:</strong> {{ usuario }}<br>
+                <a href="{{ url_for('logout') }}" style="color: #667eea; text-decoration: none; font-size: 0.9em;">Cerrar sesión</a>
+            </div>
+        </div>
+        
+        <!-- Mensajes flash -->
+        {% with messages = get_flashed_messages() %}
+            {% if messages %}
+                <div class="flash-messages">
+                    {% for message in messages %}
+                        {% if message == 'Suceso reportado correctamente' %}
+                            <div class="flash-message flash-success">
+                                {{ message }}
+                            </div>
+                        {% else %}
+                            <div class="flash-message flash-error">
+                                {{ message }}
+                            </div>
+                        {% endif %}
+                    {% endfor %}
+                </div>
+            {% endif %}
+        {% endwith %}
+        
+        <!-- Contenido principal -->
+        <div class="card">
+            <h2>📋 Sucesos Reportados</h2>
+            
+            {% if sucesos %}
+                {% for s in sucesos %}
+                    <div class="suceso">
+                        <h3>{{ s[1] }}</h3>
+                        <p><strong>Descripción:</strong> {{ s[2] }}</p>
+                        <p class="fecha"><strong>Fecha y Hora:</strong> {{ s[3] }}</p>
+                        <p><strong>Dirección:</strong> {{ s[5] }}</p>
+                        <p><strong>Estado:</strong> 
+                            <span class="
+                                {% if s[6] == 'validado' %}estado-validado
+                                {% elif s[6] == 'pendiente' %}estado-pendiente
+                                {% elif s[6] == 'rechazado' %}estado-rechazado
+                                {% endif %}">
+                                {{ s[6] }}
+                            </span>
+                        </p>
+                        <span class="categoria">
+                            🔖 {{ s[4] }}
+                        </span>
+                        <br>
+                        <a href="{{ url_for('ver_seguimientos', id_suceso=s[0]) }}" class="btn btn-secondary">👁 Ver Seguimientos</a>
+                        {% if session['rol'] == 'Administrador' %}
+                            <a href="{{ url_for('crear_seguimiento', id_suceso=s[0]) }}" class="btn">➕ Crear Seguimiento</a>
+                        {% endif %}
+                    </div>
+                {% endfor %}
+            {% else %}
+                <div class="no-sucesos">
+                    <p>📭 No se han reportado sucesos todavía.</p>
+                    <p>Los sucesos aparecerán aquí cuando sean reportados.</p>
+                </div>
+            {% endif %}
+            
+            <!-- Botones de navegación -->
+            <div class="nav-buttons">
+                <a href="{{ url_for('reportar_suceso') }}" class="btn">📝 Reportar Nuevo Suceso</a>
+                <a href="{{ url_for('principal') }}" class="btn btn-secondary">🏠 Volver al Panel Principal</a>
+                <a href="{{ url_for('somos') }}" class="btn btn-secondary">ℹ️ Acerca de Nosotros</a>
+            </div>
+        </div>
+    </div>
+</body>
+</html>

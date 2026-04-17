@@ -1,0 +1,158 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Registro - Bogotá Sucesos</title>
+  
+  <!-- Estilos CSS para el formulario de registro -->
+  <style>
+    /* Estilos generales del body */
+    body {
+      background: #0f172a;  /* Fondo azul oscuro */
+      color: #d9d9d9;
+      font-family: 'Segoe UI', sans-serif;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      height: 100vh;
+      margin: 0;
+    }
+    
+    /* Contenedor principal del formulario */
+    .registro-container {
+      background: #ffffff;
+      padding: 30px 20px;
+      border-radius: 10px;
+      width: 340px;
+      box-shadow: 0 0 10px rgba(0,0,0,0.4);
+      text-align: center;
+      color: #0f172a;
+    }
+    
+    /* Título del formulario */
+    .registro-container h2 {
+      margin-bottom: 20px;
+    }
+    
+    /* Estilos para los campos de entrada */
+    .registro-container input {
+      width: 90%;
+      padding: 10px;
+      margin: 10px 0;
+      border: 1px solid #0f172a;
+      border-radius: 5px;
+      font-size: 16px;
+    }
+    
+    /* Estilos para el botón de envío */
+    .registro-container button {
+      background: #0f172a;
+      color: #ffffff;
+      border: none;
+      padding: 10px 20px;
+      margin-top: 15px;
+      font-size: 16px;
+      border-radius: 5px;
+      cursor: pointer;
+      font-weight: bold;
+    }
+    
+    /* Estilos para mensajes de error */
+    .error {
+      color: red;
+      font-size: 14px;
+      margin-top: 10px;
+    }
+  </style>
+</head>
+<body>
+
+<!-- Contenedor principal del formulario de registro -->
+<div class="registro-container">
+  <h2>Registrarse</h2>
+  
+  <!-- Formulario de registro de usuarios -->
+  <form method="POST">
+    <!-- Campo de nombre -->
+    <input type="text" name="nombre" placeholder="Nombre" required>
+    
+    <!-- Campo de apellido -->
+    <input type="text" name="apellido" placeholder="Apellido" required>
+    
+    <!-- Campo de correo electrónico -->
+    <input type="email" name="correo" placeholder="Correo" required>
+    
+    <!-- Campo de contraseña -->
+    <input type="password" name="clave" placeholder="Contraseña" required>
+    
+    <!-- Selector de rol (solo visible para administradores principales) -->
+    {% if puede_crear_admin %}
+      <select name="rol" style="width:90%;padding:10px;margin:10px 0;border:1px solid #0f172a;border-radius:5px;font-size:16px;">
+        <option value="Usuario">Usuario</option>
+        <option value="Administrador">Administrador</option>
+      </select>
+    {% endif %}
+    
+    <!-- Botón de envío -->
+    <button type="submit">Registrarme</button>
+  </form>
+  
+  <!-- Sección para mostrar mensajes flash (éxito/error) -->
+  {% with messages = get_flashed_messages() %}
+    {% if messages %}
+      <ul>
+      {% for message in messages %}
+        <li style="color:red;">{{ message }}</li>
+      {% endfor %}
+      </ul>
+    {% endif %}
+  {% endwith %}
+  
+  <!-- Enlaces de navegación según el estado de la sesión -->
+  {% if not session['id'] %}
+    <!-- Si no hay sesión activa, mostrar enlace al login -->
+    <div style="margin-top:18px;">
+      ¿Ya tienes cuenta? <a href="{{ url_for('login') }}" style="color:#0f172a;font-weight:bold;">Inicia sesión</a>
+    </div>
+  {% else %}
+    <!-- Si hay sesión activa, mostrar enlace al panel principal -->
+    <div style="margin-top:18px;">
+      <a href="{{ url_for('principal') }}" style="color:#0f172a;font-weight:bold;">Ir al panel principal</a>
+    </div>
+  {% endif %}
+</div>
+
+<!-- Script JavaScript para validación del lado del cliente -->
+<script>
+  // Event listener para el formulario de registro
+  document.getElementById('registroForm').addEventListener('submit', function(e) {
+    e.preventDefault(); // Previene el envío por defecto del formulario
+
+    // Obtener valores de los campos
+    const nombre = document.getElementById('nombre').value.trim();
+    const correo = document.getElementById('correo').value.trim();
+    const clave1 = document.getElementById('clave1').value.trim();
+    const clave2 = document.getElementById('clave2').value.trim();
+    const mensajeError = document.getElementById('mensajeError');
+
+    // Validar que los campos no estén vacíos
+    if (nombre === '' || correo === '' || clave1 === '' || clave2 === '') {
+      mensajeError.textContent = 'Por favor completa todos los campos.';
+      return;
+    }
+
+    // Validar que las contraseñas coincidan
+    if (clave1 !== clave2) {
+      mensajeError.textContent = 'Las contraseñas no coinciden.';
+      return;
+    }
+
+    // Aquí puedes guardar el usuario o enviarlo a tu servidor
+    alert('Registro exitoso, bienvenido ' + nombre);
+    window.location.href = 'login.html'; // Redirige al login
+  });
+</script>
+
+</body>
+</html>

@@ -1,0 +1,175 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Notificaciones - Bogotá Sucesos</title>
+    
+    <!-- Estilos CSS para la página de notificaciones -->
+    <style>
+        /* Estilos generales del body */
+        body { 
+            font-family: 'Segoe UI', sans-serif; 
+            background: #f4f6fa; 
+            color: #222; 
+            margin: 0; 
+        }
+        
+        /* Contenedor principal */
+        .container { 
+            max-width: 600px; 
+            margin: 50px auto; 
+            background: #fff; 
+            border-radius: 16px; 
+            padding: 36px 32px 28px 32px; 
+            box-shadow: 0 8px 32px rgba(102,126,234,0.13); 
+        }
+        
+        /* Icono de notificaciones */
+        .icono {
+            font-size: 3.2rem;
+            display: block;
+            text-align: center;
+            margin-bottom: 10px;
+        }
+        
+        /* Título principal */
+        h1 { 
+            text-align: center; 
+            margin-bottom: 18px; 
+            font-size: 2.1rem; 
+            letter-spacing: 1px; 
+        }
+        
+        /* Tarjeta individual de notificación */
+        .notificacion {
+            border-radius: 10px;
+            margin-bottom: 18px;
+            padding: 18px 20px 12px 20px;
+            box-shadow: 0 2px 8px rgba(102,126,234,0.07);
+            background: #f7f9ff;
+            transition: box-shadow 0.2s;
+        }
+        
+        /* Notificación no leída (resaltada) */
+        .notificacion.no-leida {
+            background: #e3e7fd;
+            font-weight: bold;
+            box-shadow: 0 4px 16px rgba(102,126,234,0.13);
+        }
+        
+        /* Fecha de la notificación */
+        .fecha { 
+            color: #888; 
+            font-size: 0.93em; 
+            font-style: italic; 
+            margin-top: 6px; 
+            display: block; 
+        }
+        
+        /* Botón para marcar como leída */
+        .btn-leer {
+            background: #667eea;
+            color: #fff;
+            border: none;
+            padding: 7px 18px;
+            border-radius: 5px;
+            cursor: pointer;
+            margin-top: 10px;
+            font-size: 1em;
+            font-weight: 500;
+            transition: background 0.2s;
+            display: inline-block;
+        }
+        
+        .btn-leer:hover { 
+            background: #4b5fc9; 
+        }
+        
+        /* Enlace para volver al panel principal */
+        .volver {
+            display: block;
+            margin: 35px auto 0;
+            text-align: center;
+            color: #667eea;
+            text-decoration: none;
+            font-weight: bold;
+            font-size: 1.1em;
+            background: #e3e7fd;
+            border-radius: 8px;
+            padding: 10px 0;
+            width: 80%;
+            box-shadow: 0 2px 8px rgba(102,126,234,0.07);
+            transition: background 0.2s;
+        }
+        
+        .volver:hover { 
+            background: #d0d6f7; 
+        }
+        
+        /* Mensaje cuando no hay notificaciones */
+        .no-notificaciones {
+            text-align: center;
+            color: #aaa;
+            font-size: 1.1em;
+            margin: 40px 0 0 0;
+        }
+        
+        /* Información del usuario */
+        .usuario {
+            text-align: right;
+            color: #667eea;
+            font-size: 1.05em;
+            margin-bottom: 18px;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <!-- Icono de notificaciones -->
+        <span class="icono">🔔</span>
+        
+        <!-- Título de la página -->
+        <h1>Notificaciones</h1>
+        
+        <!-- Información del usuario -->
+        <div class="usuario"><strong>Usuario:</strong> {{ usuario }}</div>
+        
+        <!-- Lista de notificaciones -->
+        {% if notificaciones %}
+            {% set hay_no_leidas = false %}
+            
+            <!-- Iterar sobre todas las notificaciones -->
+            {% for n in notificaciones %}
+                <!-- Verificar si hay notificaciones no leídas -->
+                {% if not n[2] %}{% set hay_no_leidas = true %}{% endif %}
+                
+                <!-- Tarjeta individual de notificación -->
+                <div class="notificacion{% if not n[2] %} no-leida{% endif %}">
+                    <!-- Mensaje de la notificación -->
+                    <span>{{ n[1] }}</span>
+                    
+                    <!-- Fecha de creación -->
+                    <span class="fecha">{{ n[3] }}</span>
+                    
+                    <!-- Botón para marcar como leída (solo si no está leída) -->
+                    {% if not n[2] %}
+                        <a href="{{ url_for('marcar_leida', id_notificacion=n[0]) }}" class="btn-leer">Marcar como leída</a>
+                    {% endif %}
+                </div>
+            {% endfor %}
+            
+            <!-- Mensaje si todas las notificaciones están leídas -->
+            {% if not hay_no_leidas %}
+                <div class="no-notificaciones">No tienes notificaciones nuevas.</div>
+            {% endif %}
+        {% else %}
+            <!-- Mensaje cuando no hay notificaciones -->
+            <div class="no-notificaciones">No tienes notificaciones.</div>
+        {% endif %}
+        
+        <!-- Enlace para volver al panel principal -->
+        <a href="{{ url_for('principal') }}" class="volver">&larr; Volver al Panel Principal</a>
+    </div>
+</body>
+</html> 

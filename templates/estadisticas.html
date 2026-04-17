@@ -1,0 +1,301 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Estadísticas de Sucesos - Bogotá Sucesos</title>
+    
+    <!-- Librería Chart.js para gráficos -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    
+    <!-- Estilos CSS para la página de estadísticas -->
+    <style>
+        /* Estilos generales del body */
+        body {
+            background: #0f172a;  /* Fondo azul oscuro */
+            color: #fff;
+            font-family: 'Segoe UI', sans-serif;
+            margin: 0;
+            min-height: 100vh;
+        }
+        
+        /* Contenedor principal */
+        .container {
+            max-width: 900px;
+            margin: 50px auto;
+            background: #fff;
+            color: #0f172a;
+            border-radius: 12px;
+            padding: 32px;
+            box-shadow: 0 8px 32px rgba(102,126,234,0.13);
+            text-align: center;
+        }
+        
+        /* Título principal */
+        h1 {
+            margin-bottom: 30px;
+        }
+        
+        /* Grid para organizar los gráficos */
+        .charts-grid {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 32px;
+            justify-content: center;
+        }
+        
+        /* Contenedor individual para cada gráfico */
+        .chart-container {
+            flex: 1 1 350px;
+            min-width: 320px;
+            background: #f7f9ff;
+            border-radius: 12px;
+            padding: 24px 18px 18px 18px;
+            box-shadow: 0 2px 8px rgba(102,126,234,0.07);
+            margin-bottom: 20px;
+        }
+        
+        /* Títulos de los gráficos */
+        .chart-container h3 {
+            color: #222;
+            margin-bottom: 18px;
+            font-size: 1.2em;
+            font-weight: bold;
+        }
+        
+        /* Wrapper para el canvas del gráfico */
+        .chart-wrapper {
+            height: 320px;
+            position: relative;
+        }
+        
+        /* Contenedor de filtros para el gráfico temporal */
+        .chart-filters {
+            margin-bottom: 10px;
+            text-align: center;
+        }
+        
+        /* Botones de filtro */
+        .filter-btn {
+            background: #667eea;
+            color: #fff;
+            border: none;
+            border-radius: 6px;
+            padding: 7px 18px;
+            margin: 0 5px 10px 0;
+            font-size: 1em;
+            font-weight: 500;
+            cursor: pointer;
+            transition: background 0.2s;
+        }
+        
+        .filter-btn.active, .filter-btn:hover {
+            background: #4b5fc9;
+        }
+        
+        /* Enlace para volver al panel principal */
+        .volver {
+            display: inline-block;
+            margin-top: 30px;
+            color: #667eea;
+            text-decoration: none;
+            font-weight: bold;
+        }
+        
+        .volver:hover {
+            text-decoration: underline;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>📊 Estadísticas de Sucesos</h1>
+        
+        <!-- Grid de gráficos -->
+        <div class="charts-grid">
+            <!-- Gráfico de Sucesos por Categoría -->
+            <div class="chart-container">
+                <h3>📊 Sucesos por Categoría</h3>
+                <div class="chart-wrapper">
+                    <canvas id="sucesosPorCategoriaChart"></canvas>
+                </div>
+            </div>
+            
+            <!-- Gráfico de Sucesos por Tiempo -->
+            <div class="chart-container">
+                <h3>📈 Actividad de Reportes</h3>
+                <div class="chart-wrapper">
+                    <!-- Filtros para cambiar el período de tiempo -->
+                    <div class="chart-filters">
+                        <button class="filter-btn active" data-periodo="7dias">Últimos 7 días</button>
+                        <button class="filter-btn" data-periodo="30dias">Últimos 30 días</button>
+                    </div>
+                    <canvas id="sucesosPorTiempoChart"></canvas>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Enlace para volver al panel principal -->
+        <a href="{{ url_for('principal') }}" class="volver">&larr; Volver al Panel Principal</a>
+    </div>
+    <div id="mensaje-no-reportes" style="display:none; color:#e3342f; font-weight:bold; margin-top:10px;">No hay reportes en el periodo seleccionado.</div>
+    
+    <!-- Script JavaScript para los gráficos -->
+    <script>
+        // Datos desde el backend (renderizados por Jinja2)
+        const categorias = {{ categorias|tojson }}; // Categorías de sucesos
+        const conteos = {{ conteos|tojson }}; // Cantidad de sucesos por categoría
+        // Para el gráfico de tiempo, el backend debe enviar por defecto los últimos 7 días
+        const labelsTiempo = {{ labels_tiempo|tojson|default('[]', true) }}; // Fechas
+        const conteosTiempo = {{ conteos_tiempo|tojson|default('[]', true) }}; // Cantidad de reportes por fecha
+
+        // Colores para las categorías (coinciden con los del mapa)
+        const colores = [
+            '#e3342f', // Violencia - rojo
+            '#8b5cf6', // Robo - violeta
+            '#10b981', // Venta ilegal - verde
+            '#f59e0b', // Accidentes - amarillo
+            '#3b82f6'  // Otros - azul
+        ];
+
+        // Calcular porcentajes para la leyenda
+        const total = conteos.reduce((a, b) => a + b, 0); // Suma total de reportes
+        const porcentajes = conteos.map(c => total > 0 ? ((c / total) * 100).toFixed(1) : '0.0'); // Porcentaje por categoría
+
+        // Configuración del gráfico de categorías (dona)
+        const ctxCat = document.getElementById('sucesosPorCategoriaChart').getContext('2d');
+        const chartCat = new Chart(ctxCat, {
+            type: 'doughnut',
+            data: {
+                labels: categorias.map((cat, i) => `${cat} (${porcentajes[i]}%)`), // Etiquetas con porcentaje
+                datasets: [{
+                    data: conteos,
+                    backgroundColor: colores,
+                    borderColor: '#fff',
+                    borderWidth: 2,
+                    hoverBorderWidth: 3
+                }]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                plugins: {
+                    legend: {
+                        position: 'bottom',
+                        labels: {
+                            padding: 20,
+                            usePointStyle: true,
+                            font: { size: 12 }
+                        }
+                    },
+                    tooltip: {
+                        callbacks: {
+                            label: function(context) {
+                                const label = context.label || '';
+                                const value = context.parsed;
+                                const percent = porcentajes[context.dataIndex];
+                                return `${label}: ${value} (${percent}%)`;
+                            }
+                        },
+                        backgroundColor: 'rgba(0, 0, 0, 0.8)',
+                        titleColor: '#fff',
+                        bodyColor: '#fff',
+                        borderColor: '#667eea',
+                        borderWidth: 1
+                    }
+                },
+                animation: {
+                    animateRotate: true,
+                    animateScale: true
+                }
+            }
+        });
+
+        // Gráfico de actividad por tiempo (barras)
+        let chartTiempo;
+        function renderChartTiempo(labels, data) {
+            const ctxTiempo = document.getElementById('sucesosPorTiempoChart').getContext('2d');
+            if (chartTiempo) chartTiempo.destroy(); // Destruye el gráfico anterior si existe
+            // Formatea fechas a 'DD MMM' (ej: '29 Jun')
+            const labelsAmigables = labels.map(fecha => {
+                const d = new Date(fecha);
+                return d.toLocaleDateString('es-ES', { day: '2-digit', month: 'short' });
+            });
+            chartTiempo = new Chart(ctxTiempo, {
+                type: 'bar',
+                data: {
+                    labels: labelsAmigables,
+                    datasets: [{
+                        label: 'Reportes',
+                        data: data,
+                        backgroundColor: '#667eea',
+                        borderColor: '#4b5fc9',
+                        borderWidth: 2,
+                        borderRadius: 6,
+                        maxBarThickness: 40
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: {
+                        legend: {
+                            display: false
+                        },
+                        tooltip: {
+                            callbacks: {
+                                label: function(context) {
+                                    return `Reportes: ${context.parsed.y}`;
+                                }
+                            },
+                            backgroundColor: 'rgba(0, 0, 0, 0.8)',
+                            titleColor: '#fff',
+                            bodyColor: '#fff',
+                            borderColor: '#667eea',
+                            borderWidth: 1
+                        }
+                    },
+                    scales: {
+                        y: {
+                            beginAtZero: true,
+                            grid: { color: 'rgba(229, 231, 235, 0.5)' },
+                            ticks: { stepSize: 1 }
+                        },
+                        x: {
+                            grid: { color: 'rgba(229, 231, 235, 0.5)' }
+                        }
+                    },
+                    animation: {
+                        duration: 1200,
+                        easing: 'easeInOutQuart'
+                    }
+                }
+            });
+            // Muestra mensaje si no hay reportes
+            const mensaje = document.getElementById('mensaje-no-reportes');
+            if (data.reduce((a, b) => a + b, 0) === 0) {
+                mensaje.style.display = 'block';
+            } else {
+                mensaje.style.display = 'none';
+            }
+        }
+        // Render inicial del gráfico de barras
+        renderChartTiempo(labelsTiempo, conteosTiempo);
+
+        // Filtros de periodo (botones para cambiar el rango de fechas)
+        document.querySelectorAll('.filter-btn').forEach(btn => {
+            btn.addEventListener('click', function() {
+                document.querySelectorAll('.filter-btn').forEach(b => b.classList.remove('active'));
+                this.classList.add('active');
+                const periodo = this.getAttribute('data-periodo');
+                // Petición AJAX para obtener los datos del periodo seleccionado
+                fetch(`/estadisticas_datos?periodo=${periodo}`)
+                    .then(res => res.json())
+                    .then(datos => {
+                        renderChartTiempo(datos.labels, datos.conteos);
+                    });
+            });
+        });
+    </script>
+</body>
+</html> 

@@ -1,0 +1,32 @@
+# Sistema de Reportes de Sucesos de Bogotá - Integrity Security
+# Archivo de dependencias de Python
+
+# Framework web principal
+Flask==2.3.3
+
+# Extensión para MySQL
+Flask-MySQLdb==1.0.1
+
+# Utilidades de seguridad para hashing de contraseñas
+Werkzeug==2.3.7
+
+# Para manejo de fechas y horas
+python-dateutil==2.8.2
+
+# Para validación de datos
+WTForms==3.0.1
+
+# Notas de instalación:
+# 1. Instalar MySQL Connector para Python si hay problemas con Flask-MySQLdb
+#    pip install mysql-connector-python
+# 
+# 2. En sistemas Windows, puede ser necesario instalar:
+#    pip install pymysql
+#
+# 3. Para desarrollo, se recomienda instalar las dependencias opcionales
+#    pip install -r requirements.txt
+#    pip install -r requirements-dev.txt  # si existe 
+
+# Dependencias adicionales
+mysql-connector-python
+pymysql 

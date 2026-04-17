@@ -1,0 +1,392 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Reportar Suceso - Bogotá Sucesos</title>
+    
+    <!-- Estilos CSS para el formulario de reporte de sucesos -->
+    <style>
+        /* Reset de estilos básicos */
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        /* Estilos generales del body */
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);  /* Gradiente azul-púrpura */
+            min-height: 100vh;
+            padding: 20px;
+        }
+        
+        /* Contenedor principal */
+        .container {
+            max-width: 600px;
+            margin: 0 auto;
+        }
+        
+        /* Header con información del usuario */
+        .header {
+            background: white;
+            padding: 20px;
+            border-radius: 10px;
+            margin-bottom: 20px;
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        
+        /* Información del usuario en el header */
+        .user-info {
+            text-align: right;
+            color: #666;
+        }
+        
+        .user-info strong {
+            color: #333;
+        }
+        
+        /* Tarjeta principal del formulario */
+        .card {
+            background: white;
+            border-radius: 10px;
+            padding: 30px;
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+        }
+        
+        /* Título de la tarjeta */
+        .card h2 {
+            color: #333;
+            margin-bottom: 20px;
+            text-align: center;
+            font-size: 2em;
+        }
+        
+        /* Grupos de campos del formulario */
+        .form-group {
+            margin-bottom: 20px;
+        }
+        
+        /* Etiquetas de los campos */
+        .form-group label {
+            display: block;
+            margin-bottom: 5px;
+            color: #333;
+            font-weight: bold;
+        }
+        
+        /* Campos de entrada del formulario */
+        .form-group input,
+        .form-group textarea,
+        .form-group select {
+            width: 100%;
+            padding: 12px;
+            border: 2px solid #e1e5e9;
+            border-radius: 5px;
+            font-size: 16px;
+            transition: border-color 0.3s ease;
+        }
+        
+        /* Efecto de focus en los campos */
+        .form-group input:focus,
+        .form-group textarea:focus,
+        .form-group select:focus {
+            outline: none;
+            border-color: #667eea;
+        }
+        
+        /* Área de texto con altura mínima */
+        .form-group textarea {
+            resize: vertical;
+            min-height: 100px;
+        }
+        
+        /* Estilos para botones */
+        .btn {
+            display: inline-block;
+            padding: 12px 24px;
+            margin: 0 10px;
+            background: #667eea;
+            color: white;
+            text-decoration: none;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+            font-size: 16px;
+            transition: background 0.3s ease;
+        }
+        
+        .btn:hover {
+            background: #5a6fd8;
+        }
+        
+        .btn-secondary {
+            background: #6c757d;
+        }
+        
+        .btn-secondary:hover {
+            background: #5a6268;
+        }
+        
+        /* Contenedor de botones de navegación */
+        .nav-buttons {
+            text-align: center;
+            margin-top: 30px;
+        }
+        
+        /* Contenedor de mensajes flash */
+        .flash-messages {
+            margin-bottom: 20px;
+        }
+        
+        /* Estilos para mensajes flash */
+        .flash-message {
+            padding: 15px;
+            border-radius: 5px;
+            margin-bottom: 10px;
+            text-align: center;
+        }
+        
+        /* Mensajes de error */
+        .flash-error {
+            background: #f8d7da;
+            color: #721c24;
+            border: 1px solid #f5c6cb;
+        }
+        
+        /* Mensajes de éxito */
+        .flash-success {
+            background: #d4edda;
+            color: #155724;
+            border: 1px solid #c3e6cb;
+        }
+        
+        /* Indicador de campo requerido */
+        .required {
+            color: #dc3545;
+        }
+    </style>
+    
+    <!-- CSS de Leaflet para el mapa -->
+    <link rel="stylesheet" href="https://unpkg.com/leaflet/dist/leaflet.css" />
+</head>
+<body>
+    <div class="container">
+        <!-- Header con información del usuario y título -->
+        <div class="header">
+            <h1>📋 Reportar Suceso</h1>
+            <div class="user-info">
+                <strong>Usuario:</strong> {{ usuario }}<br>
+                <a href="{{ url_for('logout') }}" style="color: #667eea; text-decoration: none; font-size: 0.9em;">Cerrar sesión</a>
+            </div>
+        </div>
+        
+        <!-- Sección para mostrar mensajes flash (éxito/error) -->
+        {% with messages = get_flashed_messages() %}
+            {% if messages %}
+                <div class="flash-messages">
+                    {% for message in messages %}
+                        <div class="flash-message flash-error">
+                            {{ message }}
+                        </div>
+                    {% endfor %}
+                </div>
+            {% endif %}
+        {% endwith %}
+        
+        <!-- Formulario principal de reporte -->
+        <div class="card">
+            <h2>📝 Reportar Nuevo Suceso</h2>
+            
+            <!-- Formulario de reporte de sucesos -->
+            <form method="POST">
+                <!-- Campo de título del suceso -->
+                <div class="form-group">
+                    <label for="titulo">Título del Suceso <span class="required">*</span></label>
+                    <input type="text" id="titulo" name="titulo" required placeholder="Ej: Robo en la esquina de la calle 123">
+                </div>
+                
+                <!-- Campo de descripción detallada -->
+                <div class="form-group">
+                    <label for="descripcion">Descripción Detallada <span class="required">*</span></label>
+                    <textarea id="descripcion" name="descripcion" required placeholder="Describe detalladamente lo que sucedió, incluyendo ubicación, hora, personas involucradas, etc."></textarea>
+                </div>
+                
+                <!-- Selector de categoría -->
+                <div class="form-group">
+                    <label for="categoria">Categoría <span class="required">*</span></label>
+                    <select id="categoria" name="categoria" required>
+                        <option value="">Selecciona una categoría</option>
+                        <option value="Violencia">Violencia</option>
+                        <option value="Robo">Robo</option>
+                        <option value="Venta ilegal">Venta ilegal</option>
+                        <option value="Accidentes">Accidentes</option>
+                        <option value="Otros">Otros</option>
+                    </select>
+                </div>
+                
+                <div class="form-group">
+                    <label>Ubicación en el mapa <span class="required">*</span></label>
+                    <input type="text" id="direccion" name="direccion" required placeholder="Ej: Calle 123 #45-67, Bogotá" autocomplete="off">
+                    <div id="sugerencias-direccion" style="background:#fff; border:1px solid #ccc; border-radius:5px; max-height:150px; overflow-y:auto; position:relative; z-index:1000;"></div>
+                    <div id="map" style="height: 320px; margin: 18px 0; border-radius: 10px; border: 2px solid #667eea;"></div>
+                    <input type="hidden" name="latitud" id="latitud">
+                    <input type="hidden" name="longitud" id="longitud">
+                    <p style="color:#555; font-size:0.98em; text-align:center; margin-top:8px; margin-bottom:0;">
+                      <span style="font-size:1.1em;">ℹ️</span> Si la ubicación no es precisa, puedes <strong>mover el marcador</strong> o <strong>hacer clic en el mapa</strong> para ajustarla.
+                    </p>
+                </div>
+                
+                <div class="nav-buttons">
+                    <button type="submit" class="btn">📤 Reportar Suceso</button>
+                    <a href="{{ url_for('listar_sucesos') }}" class="btn btn-secondary">📋 Ver Sucesos</a>
+                    <a href="{{ url_for('principal') }}" class="btn btn-secondary">🏠 Volver al Panel</a>
+                </div>
+            </form>
+        </div>
+    </div>
+    
+    <script src="https://unpkg.com/leaflet/dist/leaflet.js"></script>
+    <script>
+    // Espera a que el DOM esté completamente cargado
+    document.addEventListener('DOMContentLoaded', function() {
+        // Inicializa el mapa centrado en Bogotá
+        const map = L.map('map').setView([4.7110, -74.0721], 12);
+        L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+            attribution: '&copy; OpenStreetMap'
+        }).addTo(map); // Añade la capa de mapa base
+
+        // Limita el área de navegación del mapa a Colombia
+        var bounds = L.latLngBounds(
+            L.latLng(-4.23, -79.0),
+            L.latLng(13.5, -66.8)
+        );
+        map.setMaxBounds(bounds);
+        map.on('drag', function() {
+            map.panInsideBounds(bounds, { animate: false });
+        });
+
+        var marker; // Variable para el marcador
+
+        // --- Geolocalización: coloca un marcador en la ubicación del usuario si es posible ---
+        if (navigator.geolocation) {
+            navigator.geolocation.getCurrentPosition(function(position) {
+                const lat = position.coords.latitude;
+                const lng = position.coords.longitude;
+                map.setView([lat, lng], 15); // Centra el mapa en la ubicación del usuario
+                if (marker) map.removeLayer(marker);
+                marker = L.marker([lat, lng], {draggable:true}).addTo(map);
+                marker.bindPopup('Tu ubicación actual').openPopup();
+                document.getElementById('latitud').value = lat;
+                document.getElementById('longitud').value = lng;
+                // Actualiza los campos ocultos cuando se mueve el marcador
+                marker.on('dragend', function(e) {
+                    var pos = marker.getLatLng();
+                    document.getElementById('latitud').value = pos.lat;
+                    document.getElementById('longitud').value = pos.lng;
+                });
+            }, function(error) {
+                // Si falla la geolocalización, muestra un mensaje de aviso
+                const aviso = document.createElement('div');
+                aviso.textContent = 'No se pudo obtener tu ubicación actual. Selecciona el lugar manualmente en el mapa.';
+                aviso.style.color = '#e3342f';
+                aviso.style.textAlign = 'center';
+                aviso.style.margin = '10px 0 0 0';
+                document.getElementById('map').parentNode.insertBefore(aviso, document.getElementById('map'));
+            });
+        }
+
+        // --- Autocompletado de direcciones usando Nominatim ---
+        const inputDireccion = document.getElementById('direccion');
+        const sugerencias = document.getElementById('sugerencias-direccion');
+
+        inputDireccion.addEventListener('input', function() {
+            const query = this.value;
+            sugerencias.innerHTML = '';
+            if (query.length > 4) {
+                // Consulta a la API de Nominatim para sugerencias de direcciones
+                fetch('https://nominatim.openstreetmap.org/search?format=json&q=' + encodeURIComponent(query) + '&addressdetails=1&countrycodes=co')
+                    .then(response => response.json())
+                    .then(data => {
+                        data.slice(0, 5).forEach(item => {
+                            const div = document.createElement('div');
+                            div.textContent = item.display_name;
+                            div.style.padding = '8px';
+                            div.style.cursor = 'pointer';
+                            div.addEventListener('mouseover', function() { div.style.background = '#e3e7fd'; });
+                            div.addEventListener('mouseout', function() { div.style.background = '#fff'; });
+                            div.addEventListener('click', function() {
+                                inputDireccion.value = item.display_name;
+                                sugerencias.innerHTML = '';
+                                var lat = parseFloat(item.lat);
+                                var lon = parseFloat(item.lon);
+                                map.setView([lat, lon], 16);
+                                if (marker) map.removeLayer(marker);
+                                marker = L.marker([lat, lon], {draggable:true}).addTo(map);
+                                document.getElementById('latitud').value = lat;
+                                document.getElementById('longitud').value = lon;
+                                marker.on('dragend', function(e) {
+                                    var pos = marker.getLatLng();
+                                    document.getElementById('latitud').value = pos.lat;
+                                    document.getElementById('longitud').value = pos.lng;
+                                });
+                            });
+                            sugerencias.appendChild(div);
+                        });
+                    });
+            }
+        });
+        // Cierra sugerencias si se hace clic fuera del área
+        document.addEventListener('click', function(e) {
+            if (!sugerencias.contains(e.target) && e.target !== inputDireccion) {
+                sugerencias.innerHTML = '';
+            }
+        });
+
+        // Permite buscar por dirección al cambiar el campo manualmente
+        inputDireccion.addEventListener('change', function() {
+            var direccion = this.value;
+            if (direccion.length > 5) {
+                fetch('https://nominatim.openstreetmap.org/search?format=json&q=' + encodeURIComponent(direccion) + '&countrycodes=co')
+                    .then(response => response.json())
+                    .then(data => {
+                        if (data && data.length > 0) {
+                            var lat = parseFloat(data[0].lat);
+                            var lon = parseFloat(data[0].lon);
+                            map.setView([lat, lon], 16);
+                            if (marker) map.removeLayer(marker);
+                            marker = L.marker([lat, lon], {draggable:true}).addTo(map);
+                            document.getElementById('latitud').value = lat;
+                            document.getElementById('longitud').value = lon;
+                            marker.on('dragend', function(e) {
+                                var pos = marker.getLatLng();
+                                document.getElementById('latitud').value = pos.lat;
+                                document.getElementById('longitud').value = pos.lng;
+                            });
+                        }
+                    });
+            }
+        });
+
+        // Permite seleccionar la ubicación directamente haciendo clic en el mapa
+        map.on('click', function(e) {
+            var lat = e.latlng.lat;
+            var lon = e.latlng.lng;
+            if (marker) map.removeLayer(marker);
+            marker = L.marker([lat, lon], {draggable:true}).addTo(map);
+            document.getElementById('latitud').value = lat;
+            document.getElementById('longitud').value = lon;
+            marker.on('dragend', function(e) {
+                var pos = marker.getLatLng();
+                document.getElementById('latitud').value = pos.lat;
+                document.getElementById('longitud').value = pos.lng;
+            });
+        });
+    });
+    </script>
+</body>
+</html> 

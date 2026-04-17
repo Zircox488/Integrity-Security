@@ -1,0 +1,327 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Mi Perfil - Bogotá Sucesos</title>
+    
+    <!-- Estilos CSS para la página de perfil -->
+    <style>
+        /* Reset de estilos básicos */
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        /* Estilos generales del body */
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);  /* Gradiente azul-púrpura */
+            min-height: 100vh;
+            padding: 20px;
+        }
+        
+        /* Contenedor principal */
+        .container {
+            max-width: 600px;
+            margin: 0 auto;
+        }
+        
+        /* Header con información del usuario */
+        .header {
+            background: white;
+            padding: 20px;
+            border-radius: 10px;
+            margin-bottom: 20px;
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        
+        /* Información del usuario en el header */
+        .user-info {
+            text-align: right;
+            color: #666;
+        }
+        
+        .user-info strong {
+            color: #333;
+        }
+        
+        /* Tarjeta principal del formulario */
+        .card {
+            background: white;
+            border-radius: 18px;
+            padding: 36px;
+            box-shadow: 0 8px 32px rgba(102,126,234,0.13);
+        }
+        
+        /* Título de la tarjeta */
+        .card h2 {
+            color: #333;
+            margin-bottom: 30px;
+            text-align: center;
+            font-size: 2em;
+        }
+        
+        /* Grupos de campos del formulario */
+        .form-group {
+            margin-bottom: 24px;
+        }
+        
+        /* Etiquetas de los campos */
+        .form-group label {
+            display: block;
+            margin-bottom: 8px;
+            color: #333;
+            font-weight: 600;
+            font-size: 1.1em;
+        }
+        
+        /* Campos de entrada del formulario */
+        .form-group input {
+            width: 100%;
+            padding: 14px 18px;
+            border: 2px solid #e1e5e9;
+            border-radius: 10px;
+            font-size: 1em;
+            transition: border-color 0.3s, box-shadow 0.3s;
+            background: #f8f9fa;
+        }
+        
+        /* Efecto de focus en los campos */
+        .form-group input:focus {
+            outline: none;
+            border-color: #667eea;
+            box-shadow: 0 0 0 3px rgba(102, 126, 234, 0.1);
+            background: white;
+        }
+        
+        /* Campos deshabilitados */
+        .form-group input:disabled {
+            background: #f1f3f4;
+            color: #6b7280;
+            cursor: not-allowed;
+        }
+        
+        /* Estilos para botones */
+        .btn {
+            display: inline-block;
+            padding: 14px 32px;
+            margin: 10px 10px 0 0;
+            background: #667eea;
+            color: white;
+            text-decoration: none;
+            border: none;
+            border-radius: 10px;
+            font-size: 1em;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            box-shadow: 0 2px 8px rgba(102,126,234,0.15);
+        }
+        
+        .btn:hover {
+            background: #4b5fc9;
+            transform: translateY(-2px);
+            box-shadow: 0 4px 16px rgba(102,126,234,0.25);
+        }
+        
+        /* Botón secundario */
+        .btn-secondary {
+            background: #6c757d;
+        }
+        
+        .btn-secondary:hover {
+            background: #5a6268;
+        }
+        
+        /* Botón de peligro */
+        .btn-danger {
+            background: #dc3545;
+        }
+        
+        .btn-danger:hover {
+            background: #c82333;
+        }
+        
+        /* Contenedor de mensajes flash */
+        .flash-messages {
+            margin-bottom: 20px;
+        }
+        
+        /* Estilos para mensajes flash */
+        .flash-message {
+            padding: 15px;
+            border-radius: 10px;
+            margin-bottom: 10px;
+            text-align: center;
+            font-weight: 500;
+        }
+        
+        /* Mensajes de error */
+        .flash-error {
+            background: #f8d7da;
+            color: #721c24;
+            border: 1px solid #f5c6cb;
+        }
+        
+        /* Mensajes de éxito */
+        .flash-success {
+            background: #d4edda;
+            color: #155724;
+            border: 1px solid #c3e6cb;
+        }
+        
+        /* Sección de información del usuario */
+        .info-section {
+            background: #f8f9fa;
+            border-radius: 10px;
+            padding: 20px;
+            margin-bottom: 30px;
+            border-left: 4px solid #667eea;
+        }
+        
+        .info-section h3 {
+            color: #333;
+            margin-bottom: 15px;
+            font-size: 1.2em;
+        }
+        
+        .info-section p {
+            color: #666;
+            margin-bottom: 8px;
+        }
+        
+        .info-section strong {
+            color: #333;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <!-- Header con información del usuario y título -->
+        <div class="header">
+            <h1>👤 Mi Perfil</h1>
+            <div class="user-info">
+                <strong>Usuario:</strong> {{ usuario }}<br>
+                <a href="{{ url_for('logout') }}" style="color: #667eea; text-decoration: none; font-size: 0.9em;">Cerrar sesión</a>
+            </div>
+        </div>
+        
+        <!-- Sección para mostrar mensajes flash (éxito/error) -->
+        {% with messages = get_flashed_messages() %}
+            {% if messages %}
+                <div class="flash-messages">
+                    {% for message in messages %}
+                        <!-- Mensajes de éxito en verde -->
+                        {% if 'correctamente' in message or 'actualizado' in message %}
+                            <div class="flash-message flash-success">
+                                {{ message }}
+                            </div>
+                        {% else %}
+                            <div class="flash-message flash-error">
+                                {{ message }}
+                            </div>
+                        {% endif %}
+                    {% endfor %}
+                </div>
+            {% endif %}
+        {% endwith %}
+        
+        <!-- Información del perfil -->
+        <div class="card">
+            <h2>📋 Información Personal</h2>
+            
+            <!-- Información actual -->
+            <div class="info-section">
+                <h3>📊 Datos Actuales</h3>
+                <p><strong>Nombre:</strong> {{ datos_usuario[1] }}</p>
+                <p><strong>Apellido:</strong> {{ datos_usuario[2] }}</p>
+                <p><strong>Correo:</strong> {{ datos_usuario[3] }}</p>
+                <p><strong>Rol:</strong> {{ datos_usuario[4] }}</p>
+            </div>
+            
+            <!-- Subtítulo de edición -->
+            <h3 style="text-align:center; color:#667eea; margin-bottom:18px; margin-top:10px; font-size:1.25em;">✏️ Editar datos personales</h3>
+            <!-- Formulario de edición -->
+            <form method="POST">
+                <div class="form-group">
+                    <label for="nombre">Nombre</label>
+                    <input type="text" id="nombre" name="nombre" value="{{ datos_usuario[1] }}" required>
+                </div>
+                
+                <div class="form-group">
+                    <label for="apellido">Apellido</label>
+                    <input type="text" id="apellido" name="apellido" value="{{ datos_usuario[2] }}" required>
+                </div>
+                
+                <div class="form-group">
+                    <label for="correo">Correo Electrónico</label>
+                    <input type="email" id="correo" name="correo" value="{{ datos_usuario[3] }}" required>
+                </div>
+                
+                <div class="form-group">
+                    <label for="password">Contraseña Actual (para confirmar cambios)</label>
+                    <input type="password" id="password" name="password" required>
+                </div>
+                
+                <div style="text-align: center; margin-top: 30px;">
+                    <button type="submit" class="btn">💾 Guardar Cambios</button>
+                    <a href="{{ url_for('principal') }}" class="btn btn-secondary">🏠 Volver al Panel</a>
+                </div>
+            </form>
+            
+            <!-- Sección de eliminación de cuenta -->
+            {% if datos_usuario[0] != 1 %}
+            <div style="margin-top: 50px; padding-top: 30px; border-top: 2px solid #e1e5e9;">
+                <h3 style="color: #dc3545; text-align: center; margin-bottom: 20px;">⚠️ Zona de Peligro</h3>
+                <div style="background: #fff5f5; border: 1px solid #fed7d7; border-radius: 10px; padding: 20px; margin-bottom: 20px;">
+                    <p style="color: #c53030; text-align: center; margin-bottom: 15px;">
+                        <strong>⚠️ Eliminar cuenta permanentemente</strong>
+                    </p>
+                    <p style="color: #666; text-align: center; font-size: 0.9em; margin-bottom: 20px;">
+                        Esta acción eliminará tu cuenta y todos tus datos asociados de forma permanente.<br>
+                        <strong>Esta acción no se puede deshacer.</strong>
+                    </p>
+                    <div style="text-align: center;">
+                        <button type="button" class="btn btn-danger" onclick="confirmarEliminacion()">
+                            🗑️ Eliminar Mi Cuenta
+                        </button>
+                    </div>
+                </div>
+            </div>
+            {% endif %}
+        </div>
+    </div>
+    
+    <script>
+        // Función que muestra un cuadro de confirmación antes de eliminar la cuenta
+        function confirmarEliminacion() {
+            const confirmacion = confirm('¿Estás seguro de que quieres eliminar tu cuenta?\n\nEsta acción eliminará permanentemente:\n• Tu cuenta de usuario\n• Todos tus reportes de sucesos\n• Todas tus notificaciones\n\nEsta acción NO se puede deshacer.');
+            
+            if (confirmacion) {
+                // Solicita la contraseña al usuario para confirmar la eliminación
+                const password = prompt('Por favor, ingresa tu contraseña para confirmar la eliminación:');
+                if (password) {
+                    // Crea un formulario temporal para enviar la solicitud de eliminación
+                    const form = document.createElement('form');
+                    form.method = 'POST';
+                    form.action = '{{ url_for("eliminar_cuenta") }}';
+                    
+                    const passwordInput = document.createElement('input');
+                    passwordInput.type = 'hidden';
+                    passwordInput.name = 'password';
+                    passwordInput.value = password;
+                    
+                    form.appendChild(passwordInput);
+                    document.body.appendChild(form);
+                    form.submit(); // Envía el formulario para eliminar la cuenta
+                }
+            }
+        }
+    </script>
+</body>
+</html> 

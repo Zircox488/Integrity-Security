@@ -1,0 +1,325 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <title>Página Principal - Bogotá Sucesos</title>
+  <link rel="stylesheet" href="https://unpkg.com/leaflet/dist/leaflet.css" />
+  <style>
+    body {
+      margin: 0;
+      font-family: 'Segoe UI', sans-serif;
+      background: #0f172a;
+      color: #d9d9d9;
+    }
+    header {
+      background: #0f172a;
+      padding: 20px;
+      border-bottom: 3px solid #ffffff;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+    header h1 {
+      margin: 0;
+      color: #ffffff;
+    }
+    header nav {
+      display: flex;
+      align-items: center;
+    }
+    header nav .welcome-text {
+      font-size: 1.1em;
+      margin-right: 15px;
+      font-weight: bold;
+    }
+    header nav .btn {
+      display: inline-block;
+      padding: 8px 15px;
+      margin-left: 10px;
+      border-radius: 5px;
+      text-decoration: none;
+      font-weight: bold;
+      transition: all 0.2s ease-in-out;
+    }
+    header nav .btn:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 4px 8px rgba(0,0,0,0.2);
+    }
+    header nav .btn-info {
+      background: #fff;
+      color: #0f172a;
+    }
+    header nav .btn-logout {
+      background: #e3342f;
+      color: #fff;
+    }
+    .container {
+      padding: 30px;
+      max-width: 1100px;
+      margin: auto;
+    }
+    .card {
+      background: #ffffff;
+      color: #0f172a;
+      border-radius: 10px;
+      padding: 20px;
+      margin: 20px 0;
+      box-shadow: 0 0 10px rgba(0,0,0,0.3);
+    }
+    .card h2 {
+      margin-top: 0;
+    }
+    .card button {
+      background: #0f172a;
+      color: #ffffff;
+      border: none;
+      padding: 10px 20px;
+      margin-top: 10px;
+      border-radius: 5px;
+      cursor: pointer;
+      font-weight: bold;
+    }
+    #map {
+      height: 400px;
+      margin-top: 20px;
+      border: 3px solid #ffffff;
+      border-radius: 10px;
+    }
+    .alert-success {
+      background: #d4edda;
+      color: #155724;
+      border: 1px solid #c3e6cb;
+      padding: 12px;
+      border-radius: 5px;
+      margin-bottom: 15px;
+      text-align: center;
+      font-weight: bold;
+    }
+    .alert-error {
+      background: #f8d7da;
+      color: #721c24;
+      border: 1px solid #f5c6cb;
+      padding: 12px;
+      border-radius: 5px;
+      margin-bottom: 15px;
+      text-align: center;
+      font-weight: bold;
+    }
+    .btn-validar {
+      display: inline-block;
+      padding: 12px 25px;
+      font-size: 16px;
+      font-weight: bold;
+      text-align: center;
+      text-decoration: none;
+      color: #fff;
+      background-color: #28a745;
+      border: none;
+      border-radius: 8px;
+      box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+      transition: all 0.2s ease-in-out;
+    }
+    .btn-validar:hover {
+      background-color: #218838;
+      box-shadow: 0 6px 8px rgba(0, 0, 0, 0.15);
+      transform: translateY(-2px);
+    }
+    .btn-ver-todos {
+      background: #0f172a;
+      color: #ffffff;
+      border: none;
+      padding: 10px 20px;
+      border-radius: 5px;
+      cursor: pointer;
+      font-weight: bold;
+    }
+    .btn-notificaciones {
+      display: inline-block;
+      background: #667eea;
+      color: #fff;
+      border: none;
+      padding: 10px 20px;
+      border-radius: 5px;
+      font-weight: bold;
+      margin: 0 10px;
+      text-decoration: none;
+      font-size: 1em;
+      transition: background 0.2s;
+    }
+    .btn-notificaciones:hover {
+      background: #4b5fc9;
+    }
+    .btn-ver-todos-bonito {
+      display: inline-block;
+      background: #667eea;
+      color: #fff;
+      border: none;
+      padding: 14px 32px;
+      border-radius: 8px;
+      font-weight: bold;
+      font-size: 1.1em;
+      text-decoration: none;
+      box-shadow: 0 2px 8px rgba(102,126,234,0.10);
+      transition: background 0.2s, box-shadow 0.2s, transform 0.2s;
+      margin-left: 10px;
+    }
+    .btn-ver-todos-bonito:hover {
+      background: #4b5fc9;
+      box-shadow: 0 4px 16px rgba(102,126,234,0.13);
+      transform: translateY(-2px) scale(1.04);
+    }
+  </style>
+</head>
+<body>
+
+<header>
+  <h1>Página Principal</h1>
+  <nav>
+    <span class="welcome-text">Bienvenido {{ usuario }}</span>
+    <a href="{{ url_for('ver_notificaciones') }}" class="btn-notificaciones">🔔 Notificaciones</a>
+    <a href="{{ url_for('perfil') }}" class="btn btn-info" style="background:#17a2b8;color:#fff;">👤 Mi Perfil</a>
+    <a href="{{ url_for('somos') }}" class="btn btn-info">Acerca de Nosotros</a>
+    <a href="{{ url_for('estadisticas') }}" class="btn btn-info" style="background:#007bff;color:#fff;">Estadísticas</a>
+    {% if es_admin_1 %}
+        <a href="{{ url_for('registro') }}" class="btn btn-info" style="background:#28a745;color:#fff;">Crear cuentas</a>
+        <a href="{{ url_for('borrar_cuentas') }}" class="btn btn-info" style="background:#e3342f;color:#fff;">Borrar cuentas</a>
+    {% endif %}
+    <a href="{{ url_for('logout') }}" class="btn btn-logout">Cerrar Sesión</a>
+  </nav>
+</header>
+
+<div class="container">
+
+  <div class="card">
+    <h2>📌 Mapa de Bogotá</h2>
+    <p>Consulta la ubicación de sucesos en este mapa interactivo.</p>
+    <div id="map" style="height: 400px; margin-bottom: 20px;"></div>
+  </div>
+
+  <div class="card">
+    <h2>📢 Reportar Suceso</h2>
+    <p>Notifica cualquier situación de seguridad o problema en tu zona para que sea revisado por los administradores.</p>
+    <a href="{{ url_for('reportar_suceso') }}">
+        <button>Reportar ahora</button>
+    </a>
+</div>
+  <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px;">
+    <h3>Sucesos reportados:</h3>
+    <a href="{{ url_for('listar_sucesos') }}" class="btn-ver-todos-bonito">📋 Ver Todos</a>
+  </div>
+<ul>
+  {% for s in sucesos %}
+    <li><strong>{{ s[0] }}</strong> - {{ s[1] }} ({{ s[3] }}) - Dirección: {{ s[4] }} - Estado: {{ s[5] }}</li>
+  {% endfor %}
+</ul>
+
+{% if session['rol'] == 'Administrador' %}
+  <div style="text-align:right; margin: 30px 0;">
+    <a href="{{ url_for('validar_sucesos') }}" class="btn-validar">✔ Validar Sucesos</a>
+  </div>
+{% endif %}
+
+{% with messages = get_flashed_messages(with_categories=true) %}
+  {% if messages %}
+    {% for category, message in messages %}
+      {% if message == 'Usuario registrado correctamente' or category == 'success' %}
+        <div class="alert-success">{{ message }}</div>
+      {% else %}
+        <div class="alert-error">{{ message }}</div>
+      {% endif %}
+    {% endfor %}
+  {% endif %}
+{% endwith %}
+
+  <!-- ... resto de tarjetas igual ... -->
+
+</div>
+
+<script src="https://unpkg.com/leaflet/dist/leaflet.js"></script>
+<script>
+  // Función para cerrar sesión (no se usa directamente en el backend)
+  function cerrarSesion() {
+    alert('Sesión cerrada.');
+    window.location.href = 'login.html';
+  }
+
+  // Inicializa el mapa centrado en Bogotá
+  const map = L.map('map').setView([4.7110, -74.0721], 12); // Bogotá centro
+
+  // Añade la capa de mapa base de OpenStreetMap
+  L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+    attribution: '&copy; OpenStreetMap'
+  }).addTo(map);
+
+  // Si el usuario da permiso, centra el mapa en su ubicación actual
+  if (navigator.geolocation) {
+      navigator.geolocation.getCurrentPosition(function(position) {
+          const lat = position.coords.latitude;
+          const lng = position.coords.longitude;
+          map.setView([lat, lng], 15);
+      });
+  }
+
+  // Limita el área de navegación del mapa a Colombia
+  const bounds = L.latLngBounds(
+    L.latLng(-4.23, -79.0), // Suroeste de Colombia
+    L.latLng(13.5, -66.8)   // Noreste de Colombia
+  );
+  map.setMaxBounds(bounds);
+  map.on('drag', function() {
+    map.panInsideBounds(bounds, { animate: false });
+  });
+
+  // Función para obtener el color del marcador según la categoría
+  function getMarkerColor(categoria) {
+    switch (categoria) {
+      case 'Violencia': return 'red';
+      case 'Robo': return 'purple';
+      case 'Venta ilegal': return 'green';
+      case 'Accidentes': return 'yellow';
+      default: return 'blue';
+    }
+  }
+
+  // Función para crear un icono de color personalizado para el marcador
+  function createColoredIcon(color) {
+    return new L.Icon({
+      iconUrl: `https://raw.githubusercontent.com/pointhi/leaflet-color-markers/master/img/marker-icon-2x-${color}.png`,
+      shadowUrl: 'https://unpkg.com/leaflet@1.7.1/dist/images/marker-shadow.png',
+      iconSize: [25, 41],
+      iconAnchor: [12, 41],
+      popupAnchor: [1, -34],
+      shadowSize: [41, 41]
+    });
+  }
+
+  // Agrega marcadores de sucesos recientes al mapa
+  const sucesos = {{ sucesos_mapa|tojson }};
+  sucesos.forEach(suceso => {
+    if (suceso.lat && suceso.lng) {
+      let color;
+      switch (suceso.categoria) {
+        case 'Violencia': color = 'red'; break;
+        case 'Robo': color = 'violet'; break;
+        case 'Venta ilegal': color = 'green'; break;
+        case 'Accidentes': color = 'yellow'; break;
+        default: color = 'blue'; break;
+      }
+      // Crea el icono personalizado
+      const icon = new L.Icon({
+        iconUrl: `https://raw.githubusercontent.com/pointhi/leaflet-color-markers/master/img/marker-icon-2x-${color}.png`,
+        shadowUrl: 'https://unpkg.com/leaflet@1.7.1/dist/images/marker-shadow.png',
+        iconSize: [25, 41],
+        iconAnchor: [12, 41],
+        popupAnchor: [1, -34],
+        shadowSize: [41, 41]
+      });
+      // Añade el marcador al mapa
+      const marker = L.marker([suceso.lat, suceso.lng], {icon: icon}).addTo(map);
+      marker.bindPopup(`<b>${suceso.titulo}</b><br>${suceso.direccion}<br><span style='color:#667eea;'>${suceso.categoria}</span>`);
+    }
+  });
+</script>
+
+</body>
+</html>
